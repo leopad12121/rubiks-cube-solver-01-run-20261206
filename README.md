@@ -4,13 +4,15 @@
 [![rank](https://make.fun/badge/rubiks-cube-solver-01-run-20261206/leopad12121/rubiks-cube-solver-01-run-20261206/rank.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261206/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=rubiks-cube-solver-01-run-20261206)
 [![reward](https://make.fun/badge/rubiks-cube-solver-01-run-20261206/leopad12121/rubiks-cube-solver-01-run-20261206/reward.svg)](https://make.fun/bounty/rubiks-cube-solver-01-run-20261206?utm_source=github&utm_medium=readme&utm_campaign=rubiks-cube-solver-01-run-20261206)
 
-**A fast Rubik's Cube solver.** A fresh implementation of Herbert Kociemba's two-phase algorithm in pure Python (standard library only, deterministic, no network). It reads each scrambled cube from `/input/<id>/cube.txt` and writes a short solving move sequence to `/output/<id>/solution.txt`.
+**A fast Rubik's Cube solver.** A fresh implementation of Herbert Kociemba's two-phase algorithm in TypeScript (Node 22, no dependencies, deterministic, no network). It reads each scrambled cube from `/input/<id>/cube.txt` and writes a short solving move sequence to `/output/<id>/solution.txt`.
+
+> This competition accepts exactly one runtime, node22 (`node /bot/main.ts`), so the solver is written in TypeScript. The same algorithm was first built and validated in Python, then ported faithfully to TypeScript for Node's speed — at the same node budget both versions produce byte-identical solutions.
 
 ## Results (practice set, 10 cubes)
 
 | | score | mean solution |
 |---|---|---|
-| This solver | **632,291** | 20.5 moves |
+| This solver | **667,388** | 19.7 moves |
 | House baseline (two-phase 1.0.0) | 585,405 | 21.7 moves |
 
 Every practice cube solved; solutions verified by replaying them with the kit's own checker code. A 208-cube validation (200 random 16–18-move scrambles plus edge cases) is described in `STRATEGY.md`.
@@ -18,11 +20,11 @@ Every practice cube solved; solutions verified by replaying them with the kit's 
 ## Run it
 
 ```sh
-python3 main.py
+node main.ts
 # reads $MAKEFUN_INPUT_DIR (default /input), writes $MAKEFUN_OUTPUT_DIR (default /output)
 ```
 
-One run covers a whole set of 10 cubes in ~28 s (table build ~17 s, search ~11 s), well inside the 60 s wall budget. The search is budgeted by a fixed node count, never by the clock, so two runs on the same input produce byte-identical outputs.
+One run covers a whole set of 10 cubes in ~11 s (table build ~1–2 s, search ~9 s), well inside the 60 s wall budget. The search is budgeted by a fixed node count, never by the clock, so two runs on the same input produce byte-identical outputs.
 
 ## How it works
 
