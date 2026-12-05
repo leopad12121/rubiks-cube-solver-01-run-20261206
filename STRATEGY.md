@@ -1,4 +1,17 @@
-# Strategy: Kociemba two-phase solver in pure Python
+# Strategy: Kociemba two-phase solver in TypeScript
+
+## Language note
+
+This competition accepts exactly one runtime, node22
+(`competition.yaml` `runtimes: [node22]`; RULES.txt: "The program runs as
+`node /bot/main.ts` on Node 22"). The kit's `grade-local` refuses a
+`main.py` entry outright, so the solver is written in TypeScript. The same
+algorithm was first implemented and validated in Python (208 cubes, 100%
+solve rate); the TypeScript file is a faithful port of it — at the same
+2,000,000-node budget both versions produce byte-identical solutions on
+the practice set (score 632,291 each). Node's speed then buys a far larger
+node budget in the same wall time: 20,000,000 nodes per cube, ~11 s per
+10-cube set.
 
 ## The scoring function drives everything
 
@@ -43,12 +56,13 @@ Herbert Kociemba's two-phase algorithm, implemented from scratch:
    and the solutions short. A rescue pass with a 16-move cap runs only if
    no solution at all was found, so an instance is never left unanswered
    for lack of a long solution.
-2. **Budget split.** Table build ~17 s + search ~11 s ≈ 28 s per 10-cube
-   set on this machine, about half the 60 s wall budget. Doubling the node
-   budget to 4,000,000 changed no practice solution, so 2,000,000 is the
-   sweet spot; the remaining margin covers a harder final set and a slower
-   grader machine. Search time is bounded by construction (fixed node
-   budget per cube), so a harder set cannot time the run out.
+2. **Budget split.** Table build ~1–2 s + search ~9 s ≈ 11 s per 10-cube
+   set on this machine, under a fifth of the 60 s wall budget. Doubling
+   the node budget to 40,000,000 changed no practice solution, so
+   20,000,000 is the sweet spot; the remaining margin covers a harder
+   final set and a slower grader machine. Search time is bounded by
+   construction (fixed node budget per cube), so a harder set cannot time
+   the run out.
 
 ## Tables (all built at run time)
 
@@ -70,39 +84,45 @@ Practice set (the kit's own 10 cubes, scored with the kit's scorer):
 
 | instance | par | moves | points |
 |---|---|---|---|
-| i001 | 16 | 21 | 664.4 |
+| i001 | 16 | 20 | 712.0 |
 | i002 | 14 | 20 | 592.0 |
-| i003 | 15 | 21 | 608.2 |
-| i004 | 14 | 21 | 555.6 |
+| i003 | 15 | 20 | 650.0 |
+| i004 | 14 | 20 | 592.0 |
 | i005 | 16 | 19 | 767.3 |
-| i006 | 14 | 21 | 555.6 |
-| i007 | 16 | 22 | 623.1 |
-| i008 | 15 | 19 | 698.6 |
-| i009 | 15 | 20 | 650.0 |
-| i010 | 15 | 21 | 608.2 |
-| **total** | | **mean 20.5** | **632,291** |
+| i006 | 14 | 20 | 592.0 |
+| i007 | 16 | 21 | 664.4 |
+| i008 | 15 | 18 | 755.6 |
+| i009 | 15 | 19 | 698.6 |
+| i010 | 15 | 20 | 650.0 |
+| **total** | | **mean 19.7** | **667,388** |
 
 House baseline on the same set: 585,405 (mean 21.7 moves). Every solution
 was verified by replaying it on the scrambled cube with the kit's own
-checker code (`program/scorer/checker/cube.mjs`).
+checker code (`program/scorer/checker/cube.mjs`). At a 100,000,000-node
+budget the practice score rises only to 672,250 (49 s per set), so the
+20,000,000-node budget is kept.
 
 Large validation: 200 random scrambles (lengths 16–18, same neighbour rule
 as the competition generator, seeded) plus 8 edge cases (solved cube,
 single moves, six U turns, checkerboard, Sune, superflip) — 208 cubes in
-all — solved with the submitted `main.py` and verified with the kit's Cube
+all — solved with the submitted `main.ts` and verified with the kit's Cube
 implementation (`program/generator/subject/cube.mjs`, the same code the
 grader's checker uses). Results:
 
 - Solve rate: **208/208 (100%)**, 0 failures, 0 unparseable answers.
-- Random scrambles (200): mean 20.2 moves, median 20, min 13, max 22.
-- All 208 including edge cases: mean 19.6, median 20, min 0, max 22.
-- Length distribution (all 208): 0×1, 1×4, 6×2, 13×1, 16×3, 17×2, 18×8,
-  19×32, 20×64, 21×71, 22×20.
+- Random scrambles (200): mean 19.55 moves, median 20, min 13, max 21.
+- All 208 including edge cases: mean 18.98, median 20, min 0, max 22.
+- Length distribution (all 208): 0×1, 1×4, 6×2, 13×1, 16×5, 17×3, 18×17,
+  19×57, 20×80, 21×37, 22×1.
 - Edge cases: solved cube → empty solution (0 moves); single U → `U'`;
   single R2 → `R2`; single F' → `F`; six U turns → `U2`; checkerboard →
   6 moves; Sune → 6 moves; superflip (20-move scramble) → 22 moves.
-- Runtime: ~1.2 s per scramble (fixed 2,000,000-node budget), whole
-  208-cube run ≈ 4.5 min including one ~17 s table build.
+- Runtime: ~1 s per scramble (fixed 20,000,000-node budget), whole
+  208-cube run ≈ 4 min including one ~2 s table build.
 - Determinism: two full runs of the final code on the practice set
-  produce byte-identical `solution.txt` files (also identical to the
-  earlier 2M-budget run).
+  produce byte-identical `solution.txt` files (checked with
+  `grade-local`, which runs the entry twice as the server does).
+
+The same algorithm was first validated in Python at a 2,000,000-node
+budget (208/208 solved, random-scramble mean 20.2 moves); the TypeScript
+port at 20,000,000 nodes improves the random-scramble mean to 19.55.
